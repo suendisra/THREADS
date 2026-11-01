@@ -31,7 +31,7 @@ typedef struct
     void            *result;
 }ACTION;
 
-static QUEUE    tq = NULL; // queue for spinning off threads
+static STACK    tq = NULL; // queue for spinning off threads
 static SEM      sq = NULL; // semaphore to protect queue work
 static THREAD   threads[MAXIMUM_THREAD_COUNT] = {0}; // thread array to store thread handles
 
@@ -59,7 +59,7 @@ BOOL Language(void)
     BOOL        success = FALSE;
 
     // load in the strings
-    if(Map(&indices) && StrList(baseID, STRING_LAST, sizeof(strings[0]), &strings[0][0]))
+    if(Map(&lang) && StrList(baseID, STRING_LAST, sizeof(strings[0]), &strings[0][0]))
     {
         // build the map for this language
         for(n = STRING_TITLE; (n < STRING_LAST); ++n)
@@ -67,7 +67,7 @@ BOOL Language(void)
             idx = CharFind(strings[n], sizeof(strings[n]), COMMAND_CHAR, 1);
             if(idx >= 0)
             {
-                MapPush(indices, &n, sizeof(n), &idx, sizeof(idx));
+                MapPush(lang, &n, sizeof(n), &idx, sizeof(idx));
             }
         }
 
@@ -77,33 +77,52 @@ BOOL Language(void)
     return(success);
 }
 
-/* kick up or shut down the logic of the application */
-BOOL Logic(const BOOL start)
+/* stand up or tear down logging for the application */
+BOOL Logging(const BOOL load)
 {
-    wchar_t     path[STR_PATH] = {0};
-    BOOL        success = FALSE;
+    wchar_t path[STR_PATH] = {0};
+    BOOL    success = FALSE;
 
-    if(start)
+    if(load)
     {
-        // identify the path for the app log and app file
-        if(FolderApp(path, sizeof(path), APP_LOG))
+        // identify the path to log all application textual logs
+        if(FolderApp(path, sizeof(path), L"%s", APP_LOG))
         {
-            // start up logging needs
-            if(Log(win.instance, NULL, path) && Language())
+            // create the logging object
+            if(Log(path, &logger))
             {
-                // create the queue and the semaphore for the thread work
-                success = Queue(sizeof(INDEX), &tq) && Semaphore(SEMAPHORE_GATES, &sq);
+                // pass the logging object to all DLLs which need it
+                UtilLogger(logger);
+                GphLogger(logger);
+                WinLogger(logger);
+                success = TRUE;
             }
         }
     }else{
+        // stop the logging process and perform cleanup
+        success = LogKill(&logger);
+    }
+
+    return(success);
+}
+
+/* kick up or shut down the logic of the application */
+BOOL Logic(const BOOL start)
+{
+    BOOL    success = FALSE;
+
+    if(start)
+    {
+        // create the queue and the semaphore for the thread work
+        success = (Language() && Stack(FALSE, sizeof(INDEX), &tq) && Semaphore(SEMAPHORE_GATES, &sq));
+    }else{
         // stop the threads, destroy the queue
         ThreadRun(FALSE);
-        QueueKill(&tq);
+        StackKill(&tq);
         SemaphoreKill(&sq);
 
         // destroy language map and log recorder
-        MapKill(&indices);
-        LogKill();
+        MapKill(&lang);
         success = TRUE;
     }
 
@@ -149,7 +168,7 @@ void ThreadCheck(const HWND hwnd, const UINT timerID)
         action.type = ACTION_CHECK;
         if(SemaphoreTake(sq, WAIT_INFINITE))
         {
-            QueueForEach(tq, FALSE, &action, ThreadAction);
+            StackForEach(tq, FALSE, &action, ThreadAction);
             if(!any)
             {
                 // perform cleanup
@@ -174,7 +193,7 @@ static void ThreadConcurrent(void)
     if(SemaphoreTake(sq, WAIT_INFINITE))
     {
         // pop first thread ID that should run and perform its work
-        if(QueuePop(&tidx, tq))
+        if(StackPop(&tidx, tq))
         {
             // work is the ID of the thread associated with this queue data
             count = (long*)ThreadData(threads[tidx]);
@@ -185,7 +204,7 @@ static void ThreadConcurrent(void)
                 ++app.iterations;
 
                 // push work for the thread back onto the queue
-                QueuePush(&tidx, tq);
+                StackPush(&tidx, tq);
             }
         }
 
@@ -231,11 +250,11 @@ void ThreadRun(const BOOL start)
 
         // spool up the queue and get the threads started
         ThreadSpool();
-        QueueForEach(tq, FALSE, &action, ThreadAction);
+        StackForEach(tq, FALSE, &action, ThreadAction);
         Timer(wnd.handl, TIMER_REFRESH_ID, TIMER_REFRESH_PERIOD);
     }else{
         action.type = ACTION_STOP;
-        QueueForEach(tq, TRUE, &action, ThreadAction);
+        StackForEach(tq, TRUE, &action, ThreadAction);
         Timer(wnd.handl, TIMER_REFRESH_ID, 0);
     }
 
@@ -252,7 +271,7 @@ static BOOL ThreadSpool(void)
     for(success = TRUE, n = 0; ((n < app.tcount) && success); ++n)
     {
         success = Thread(ThreadProc, &app.current[n], &threads[n]);
-        success &= QueuePush(&n, tq);
+        success &= StackPush(&n, tq);
     }
 
     return(success);

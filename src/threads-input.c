@@ -105,6 +105,6 @@ static long MapIndex(const enum STRINGS str)
     long    temp = (long)str;
     long    idx = -1;
 
-    MapPop(indices, &idx, &temp, sizeof(temp));
+    MapPop(lang, &idx, &temp, sizeof(temp));
     return(idx + 1);
 }

@@ -14,17 +14,22 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previnst, LPWSTR cmd, int show
 {
     QUAD    dims = {0};
 
-    // create window and loop it
-    WinInit(instance, previnst, cmd, show);
-    QuadCentered(win.client.mx, win.client.my, win.client.cl, win.client.cl, &dims);
-    if(Window(APP_TITLE, dims, NULL, &wnd))
+    if(Logging(TRUE))
     {
-        WindowConfig(Start, NULL, Stop, &wnd);
-        WindowFunc(WM_PAINT, (void*)Draw, &wnd);
-        WindowFunc(WM_KEYDOWN, (void*)Input, &wnd);
-        WindowFunc(WM_KEYUP, (void*)Input, &wnd);
-        WindowFunc(WM_TIMER, (void*)ThreadCheck, &wnd);
-        Loop(wnd);
+        // create window and loop it
+        WinInit(instance, previnst, cmd, show);
+        QuadCentered(win.client.mx, win.client.my, win.client.cl, win.client.cl, &dims);
+        if(Window(APP_TITLE, dims, NULL, &wnd))
+        {
+            WindowConfig(Start, NULL, Stop, &wnd);
+            WindowFunc(WM_PAINT, (void*)Draw, &wnd);
+            WindowFunc(WM_KEYDOWN, (void*)Input, &wnd);
+            WindowFunc(WM_KEYUP, (void*)Input, &wnd);
+            WindowFunc(WM_TIMER, (void*)ThreadCheck, &wnd);
+            Loop(wnd);
+        }
+
+        Logging(FALSE);
     }
 
     return(0);

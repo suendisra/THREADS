@@ -89,9 +89,8 @@ struct
 // window and associated graphical font
 WNDW        wnd;
 INDEX       font;
-
-// gui text and indices to which the command key is present in them
-MAP         indices;
+MAP         lang;
+LOGGER      logger;
 wchar_t     strings[STRING_LAST][STR_NORM];
 
 /**
@@ -129,6 +128,14 @@ void Input(const WORD key, const BOOL down);
   @return           TRUE if language was loaded, FALSE otherwise
 */
 BOOL Language(void);
+
+/**
+  @fn               BOOL Logging(const BOOL load)
+  @brief            initializes or stops logging API for the application
+  @param[in]        load if TRUE, initializes; if FALSE, terminates
+  @return           TRUE if successfully started/stopped
+*/
+BOOL Logging(const BOOL load);
 
 /**
   @fn               BOOL Logic(const BOOL start)
