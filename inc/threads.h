@@ -130,14 +130,6 @@ void Input(const WORD key, const BOOL down);
 BOOL Language(void);
 
 /**
-  @fn               BOOL Logging(const BOOL load)
-  @brief            initializes or stops logging API for the application
-  @param[in]        load if TRUE, initializes; if FALSE, terminates
-  @return           TRUE if successfully started/stopped
-*/
-BOOL Logging(const BOOL load);
-
-/**
   @fn               BOOL Logic(const BOOL start)
   @brief            kick up or destroy the logical support
   @param[in]        start if TRUE, kicks up logical support, FALSE shuts it down

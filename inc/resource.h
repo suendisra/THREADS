@@ -61,6 +61,8 @@
 #define IDS_RU_TRUE                     157
 #define IDS_DEBUG_THREAD                158
 #define IDS_DEBUG_THREAD_CANCELLED      159
+#define IDS_TRACE_ENTER                 160
+#define IDS_TRACE_EXIT                  161
 
 // Next default values for new objects
 // 

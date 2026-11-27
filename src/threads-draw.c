@@ -23,6 +23,8 @@ static void DrawScreen(void);
 /* draw primary application screen */
 void Draw(const HWND hwnd)
 {
+    LTRACE(logger, IDS_TRACE_ENTER, L"Draw()");
+
     if(GphPaint(gph, hwnd))
     {
         // clear the background and info bar
@@ -35,12 +37,16 @@ void Draw(const HWND hwnd)
         GphBlit(gph);
         GphPaint(gph, hwnd);
     }
+
+    LTRACE(logger, IDS_TRACE_EXIT, L"Draw()");
 }
 
 /* draw the list of commands available to the user */
 static void DrawCommands(void)
 {
     wchar_t commands[STR_MEDIUM] = {0};
+
+    LTRACE(logger, IDS_TRACE_ENTER, L"DrawCommands()");
 
     // clear a space for the information and draw it
     GphStock(gph, GBLACK, GWHITE);
@@ -62,6 +68,8 @@ static void DrawCommands(void)
     GphFontColor(gph, GGRAY, GTRANS);
     GphText(gph, &cmds, (ALIGN_LEFT | ALIGN_VCENTER), commands,
         ((app.concurrent == TRUE) ? strings[STRING_TRUE] : strings[STRING_FALSE]), app.desired, app.tcount);
+
+    LTRACE(logger, IDS_TRACE_EXIT, L"DrawCommands()");
 }
 
 /* draw the primary screen geometries to show off the threading progress */
@@ -78,6 +86,8 @@ static void DrawScreen(void)
     long    count = 0;
     long    radius = 0;
     long    n = 0;
+
+    LTRACE(logger, IDS_TRACE_ENTER, L"DrawScreen()");
 
     for(n = 0; (n < app.tcount); ++n)
     {
@@ -103,12 +113,16 @@ static void DrawScreen(void)
         // increment theta
         theta += delta;
     }
+
+    LTRACE(logger, IDS_TRACE_EXIT, L"DrawScreen()");
 }
 
 /* kick up or destroy the graphical support */
 BOOL Graphics(const BOOL start)
 {
     BOOL    success = FALSE;
+
+    LTRACE(logger, IDS_TRACE_ENTER, L"Graphics()");
 
     if(start)
     {
@@ -143,5 +157,6 @@ BOOL Graphics(const BOOL start)
         success = TRUE;
     }
 
+    LTRACE(logger, IDS_TRACE_EXIT, L"Graphics()");
     return(success);
 }

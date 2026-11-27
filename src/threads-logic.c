@@ -44,10 +44,14 @@ static BOOL ThreadSpool(void);
 /* set in the application defaults */
 void Defaults(void)
 {
+    LTRACE(logger, IDS_TRACE_ENTER, L"Defaults()");
+
     // set the defaults
     MemClear(&app, sizeof(app));
     app.desired = DEFAULT_DESIRED_ITERS;
     app.tcount = DEFAULT_THREAD_COUNT;
+
+    LTRACE(logger, IDS_TRACE_EXIT, L"Defaults()");
 }
 
 /* load in language strings from string table */
@@ -57,6 +61,8 @@ BOOL Language(void)
     long        idx = -1;
     long        n = 0;
     BOOL        success = FALSE;
+
+    LTRACE(logger, IDS_TRACE_ENTER, L"Language()");
 
     // load in the strings
     if(Map(&lang) && StrList(baseID, STRING_LAST, sizeof(strings[0]), &strings[0][0]))
@@ -74,35 +80,7 @@ BOOL Language(void)
         success = TRUE;
     }
 
-    return(success);
-}
-
-/* stand up or tear down logging for the application */
-BOOL Logging(const BOOL load)
-{
-    wchar_t path[STR_PATH] = {0};
-    BOOL    success = FALSE;
-
-    if(load)
-    {
-        // identify the path to log all application textual logs
-        if(FolderApp(path, sizeof(path), L"%s", APP_LOG))
-        {
-            // create the logging object
-            if(Log(path, &logger))
-            {
-                // pass the logging object to all DLLs which need it
-                UtilLogger(logger);
-                GphLogger(logger);
-                WinLogger(logger);
-                success = TRUE;
-            }
-        }
-    }else{
-        // stop the logging process and perform cleanup
-        success = LogKill(&logger);
-    }
-
+    LTRACE(logger, IDS_TRACE_EXIT, L"Language()");
     return(success);
 }
 
@@ -110,6 +88,8 @@ BOOL Logging(const BOOL load)
 BOOL Logic(const BOOL start)
 {
     BOOL    success = FALSE;
+
+    LTRACE(logger, IDS_TRACE_ENTER, L"Logic()");
 
     if(start)
     {
@@ -126,6 +106,7 @@ BOOL Logic(const BOOL start)
         success = TRUE;
     }
 
+    LTRACE(logger, IDS_TRACE_EXIT, L"Logic()");
     return(success);
 }
 
@@ -134,6 +115,8 @@ static void ThreadAction(const long index, const void *value, const void *userda
 {
     ACTION  *action = ((ACTION*)userdata);
     INDEX   tidx = *((INDEX*)value);
+
+    LTRACE(logger, IDS_TRACE_ENTER, L"ThreadAction()");
 
     if((action != NULL) && (index >= 0) && Clamped(tidx, -1, MAXIMUM_THREAD_COUNT) && Clamped(action->type, ACTION_INVAL, ACTION_LAST))
     {
@@ -153,6 +136,8 @@ static void ThreadAction(const long index, const void *value, const void *userda
                 break;
         }
     }
+
+    LTRACE(logger, IDS_TRACE_EXIT, L"ThreadAction()");
 }
 
 /* check if any threads are running, if so, shut them down */
@@ -160,6 +145,8 @@ void ThreadCheck(const HWND hwnd, const UINT timerID)
 {
     ACTION  action = {0};
     BOOL    any = FALSE;
+
+    LTRACE(logger, IDS_TRACE_ENTER, L"ThreadCheck()");
 
     if((hwnd != NULL) && (timerID > 0))
     {
@@ -181,6 +168,8 @@ void ThreadCheck(const HWND hwnd, const UINT timerID)
         // redraw the screen
         Refresh(hwnd);
     }
+
+    LTRACE(logger, IDS_TRACE_EXIT, L"ThreadCheck()");
 }
 
 /* work threads concurrently */
@@ -188,6 +177,8 @@ static void ThreadConcurrent(void)
 {
     INDEX   tidx = -1;
     long    *count = NULL;
+
+    LTRACE(logger, IDS_TRACE_ENTER, L"ThreadConcurrent()");
 
     // attempt to take the semaphore
     if(SemaphoreTake(sq, WAIT_INFINITE))
@@ -211,12 +202,16 @@ static void ThreadConcurrent(void)
         // release the semaphore
         SemaphoreGive(sq);
     }
+
+    LTRACE(logger, IDS_TRACE_EXIT, L"ThreadConcurrent()");
 }
 
 /* actual thread function to be performed for each thread */
 static void ThreadProc(THREAD thread)
 {
     long    *count = NULL;
+
+    LTRACE(logger, IDS_TRACE_ENTER, L"ThreadProc()");
 
     // continuously perform the work until this thread has reached sufficient iterations or it gets cancelled
     count = (long*)ThreadData(thread);
@@ -232,6 +227,8 @@ static void ThreadProc(THREAD thread)
             ++app.iterations;
         }
     }
+
+    LTRACE(logger, IDS_TRACE_EXIT, L"ThreadProc()");
 }
 
 /* spin up the threads and start demo or stop them */
@@ -239,6 +236,8 @@ void ThreadRun(const BOOL start)
 {
     ACTION  action = {0};
     long    count = 0;
+
+    LTRACE(logger, IDS_TRACE_ENTER, L"ThreadRun()");
 
     action.result = &count;
     action.type = ACTION_START;
@@ -259,6 +258,8 @@ void ThreadRun(const BOOL start)
     }
 
     app.started ^= TRUE;
+
+    LTRACE(logger, IDS_TRACE_EXIT, L"ThreadRun()");
 }
 
 /* spool up or despool the threads into/out of the queue */
@@ -267,6 +268,8 @@ static BOOL ThreadSpool(void)
     long    n = 0;
     BOOL    success = FALSE;
 
+    LTRACE(logger, IDS_TRACE_ENTER, L"ThreadSpool()");
+
     // create the threads and push into the queue
     for(success = TRUE, n = 0; ((n < app.tcount) && success); ++n)
     {
@@ -274,5 +277,6 @@ static BOOL ThreadSpool(void)
         success &= StackPush(&n, tq);
     }
 
+    LTRACE(logger, IDS_TRACE_EXIT, L"ThreadSpool()");
     return(success);
 }

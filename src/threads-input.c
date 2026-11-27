@@ -17,6 +17,8 @@ void Input(const WORD key, const BOOL down)
     long    temp = 0;
     BOOL    input = FALSE;
 
+    LTRACE(logger, IDS_TRACE_ENTER, L"Input()");
+
     if(KeySet(key, down, &keyboard))
     {
         // toggle concurrency display
@@ -97,6 +99,8 @@ void Input(const WORD key, const BOOL down)
         // up-state of key(s) should not be persistent
         MemClear(&keyboard.up, sizeof(keyboard.up));
     }
+
+    LTRACE(logger, IDS_TRACE_EXIT, L"Input()");
 }
 
 /* identify the index of the string in the indices map */
@@ -105,6 +109,10 @@ static long MapIndex(const enum STRINGS str)
     long    temp = (long)str;
     long    idx = -1;
 
+    LTRACE(logger, IDS_TRACE_ENTER, L"MapIndex()");
+
     MapPop(lang, &idx, &temp, sizeof(temp));
+
+    LTRACE(logger, IDS_TRACE_EXIT, L"MapIndex()");
     return(idx + 1);
 }

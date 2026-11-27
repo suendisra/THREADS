@@ -9,6 +9,9 @@
 static BOOL Start(void);
 static void Stop(void);
 
+// static prototypes
+static BOOL Logging(const BOOL load);
+
 /* wWinMain */
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previnst, LPWSTR cmd, int show)
 {
@@ -16,6 +19,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previnst, LPWSTR cmd, int show
 
     if(Logging(TRUE))
     {
+        LTRACE(logger, IDS_TRACE_ENTER, L"wWinMain()");
+
         // create window and loop it
         WinInit(instance, previnst, cmd, show);
         QuadCentered(win.client.mx, win.client.my, win.client.cl, win.client.cl, &dims);
@@ -29,16 +34,48 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previnst, LPWSTR cmd, int show
             Loop(wnd);
         }
 
+        LTRACE(logger, IDS_TRACE_EXIT, L"wWinMain()");
         Logging(FALSE);
     }
 
     return(0);
 }
 
+/* stand up or tear down logging for the application */
+static BOOL Logging(const BOOL load)
+{
+    wchar_t path[STR_PATH] = {0};
+    BOOL    success = FALSE;
+
+    if(load)
+    {
+        // identify the path to log all application textual logs
+        if(FolderApp(path, sizeof(path), L"%s", APP_LOG))
+        {
+            // create the logging object
+            if(Log(path, &logger))
+            {
+                // pass the logging object to all DLLs which need it
+                UtilLogger(logger);
+                GphLogger(logger);
+                WinLogger(logger);
+                success = TRUE;
+            }
+        }
+    }else{
+        // stop the logging process and perform cleanup
+        success = LogKill(&logger);
+    }
+
+    return(success);
+}
+
 /* start application */
 static BOOL Start(void)
 {
     BOOL    success = FALSE;
+
+    LTRACE(logger, IDS_TRACE_ENTER, L"Start()");
 
     // set in the application defaults
     Defaults();
@@ -53,13 +90,18 @@ static BOOL Start(void)
         }
     }
 
+    LTRACE(logger, IDS_TRACE_ENTER, L"Start()");
     return(success);
 }
 
 /* stop application */
 static void Stop(void)
 {
+    LTRACE(logger, IDS_TRACE_ENTER, L"Stop()");
+
     Logic(FALSE);
     Graphics(FALSE);
     WindowKill(&wnd);
+
+    LTRACE(logger, IDS_TRACE_EXIT, L"Stop()");
 }
