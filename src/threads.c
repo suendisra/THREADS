@@ -11,6 +11,8 @@ static void Stop(void);
 
 // static prototypes
 static BOOL Logging(const BOOL load);
+static BOOL Start(void);
+static void Stop(void);
 
 /* wWinMain */
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previnst, LPWSTR cmd, int show)
