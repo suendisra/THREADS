@@ -50,6 +50,7 @@ void Defaults(void)
     MemClear(&app, sizeof(app));
     app.desired = DEFAULT_DESIRED_ITERS;
     app.tcount = DEFAULT_THREAD_COUNT;
+    LDEBUG(logger, IDS_DEBUG_DEFAULTS, app.desired, app.tcount);
 
     LTRACE(logger, IDS_TRACE_EXIT, L"Defaults()");
 }
@@ -76,6 +77,7 @@ BOOL Language(void)
                 MapPush(lang, &n, sizeof(n), &idx, sizeof(idx));
             }
         }
+        LDEBUG(logger, IDS_DEBUG_STRINGS_LOADED, STRING_TITLE, STRING_LAST, n);
 
         success = TRUE;
     }
@@ -125,14 +127,17 @@ static void ThreadAction(const long index, const void *value, const void *userda
         {
             case ACTION_CHECK:
                 *((BOOL*)action->result) |= !ThreadCancelled(threads[tidx]);
+                LDEBUG(logger, IDS_DEBUG_THREAD_CANCELLED, threads[tidx], tidx, *((BOOL*)action->result));
                 break;
 
             case ACTION_START:
                 *((long*)action->result) += ThreadSuspend(FALSE, threads[tidx]);
+                LDEBUG(logger, IDS_DEBUG_THREAD_STARTED, threads[tidx], tidx, *((long*)action->result));
                 break;
 
             case ACTION_STOP:
                 *((long*)action->result) += ThreadKill(FALSE, &threads[tidx]);
+                LDEBUG(logger, IDS_DEBUG_THREAD_STOPPED, threads[tidx], tidx, *((long*)action->result));
                 break;
         }
     }
@@ -160,6 +165,9 @@ void ThreadCheck(const HWND hwnd, const UINT timerID)
             {
                 // perform cleanup
                 ThreadRun(FALSE);
+                LDEBUG(logger, IDS_DEBUG_THREADS_FINISHED);
+            }else{
+                LDEBUG(logger, IDS_DEBUG_THREADS_STILL_RUNNING);
             }
 
             SemaphoreGive(sq);
@@ -274,6 +282,7 @@ static BOOL ThreadSpool(void)
     for(success = TRUE, n = 0; ((n < app.tcount) && success); ++n)
     {
         success = Thread(ThreadProc, &app.current[n], &threads[n]);
+        LDEBUG(logger, IDS_DEBUG_THREAD, threads[n], n);
         success &= StackPush(&n, tq);
     }
 

@@ -26,11 +26,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previnst, LPWSTR cmd, int show
         QuadCentered(win.client.mx, win.client.my, win.client.cl, win.client.cl, &dims);
         if(Window(APP_TITLE, dims, NULL, &wnd))
         {
+            LDEBUG(logger, IDS_DEBUG_WINDOW_CREATED);
             WindowConfig(Start, NULL, Stop, &wnd);
             WindowFunc(WM_PAINT, (void*)Draw, &wnd);
             WindowFunc(WM_KEYDOWN, (void*)Input, &wnd);
             WindowFunc(WM_KEYUP, (void*)Input, &wnd);
             WindowFunc(WM_TIMER, (void*)ThreadCheck, &wnd);
+            WindowIcon(IDI_THREADS, &wnd);
             Loop(wnd);
         }
 
@@ -82,12 +84,15 @@ static BOOL Start(void)
 
     // load and set window icon
     TextSet(wnd.handl, 0, L"%s - %s", APP_TITLE, APP_VERSION);
-    if(WindowIcon(IDI_THREADS, &wnd))
+    if(Logic(TRUE))
     {
-        if(Logic(TRUE))
+        success = Graphics(TRUE);
+        if(!success)
         {
-            success = Graphics(TRUE);
+            LCRIT(logger, IDS_CRIT_GRAPHICS_FAILED);
         }
+    }else{
+        LCRIT(logger, IDS_CRIT_LOGIC_FAILED);
     }
 
     LTRACE(logger, IDS_TRACE_ENTER, L"Start()");

@@ -27,6 +27,8 @@ void Draw(const HWND hwnd)
 
     if(GphPaint(gph, hwnd))
     {
+        LDEBUG(logger, IDS_DEBUG_PAINT_STARTED);
+
         // clear the background and info bar
         GphClear(gph, NULL, GBLACK);
 
@@ -36,6 +38,7 @@ void Draw(const HWND hwnd)
         // blit and display
         GphBlit(gph);
         GphPaint(gph, hwnd);
+        LDEBUG(logger, IDS_DEBUG_PAINT_STOPPED);
     }
 
     LTRACE(logger, IDS_TRACE_EXIT, L"Draw()");
@@ -129,6 +132,8 @@ BOOL Graphics(const BOOL start)
         // create the Windows GDI object
         if(Gph(wnd.handl, wnd.client, &gph))
         {
+            LDEBUG(logger, IDS_DEBUG_GRAPHICS_CREATED);
+
             // scale down the drawing area a little for clean drawing
             MemCopy(&area, &wnd.client, sizeof(area));
             QuadScale(TRUE, SCALE_MAIN_VIEW, SCALE_MAIN_VIEW, &area);
@@ -141,6 +146,8 @@ BOOL Graphics(const BOOL start)
             font = FontGDI(FONT_NAME, FONT_SIZE, FALSE, FALSE, FALSE);
             if(font >= 0)
             {
+                LDEBUG(logger, IDS_DEBUG_FONT_CREATED);
+
                 // set the font text and color
                 GphFontSet(gph, font);
                 GphFontColor(gph, GGRAY, GTRANS);

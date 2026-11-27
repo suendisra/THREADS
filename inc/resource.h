@@ -63,6 +63,19 @@
 #define IDS_DEBUG_THREAD_CANCELLED      159
 #define IDS_TRACE_ENTER                 160
 #define IDS_TRACE_EXIT                  161
+#define IDS_DEBUG_THREAD_STARTED        162
+#define IDS_DEBUG_THREAD_STOPPED        163
+#define IDS_DEBUG_DEFAULTS              164
+#define IDS_DEBUG_STRINGS_LOADED        165
+#define IDS_DEBUG_THREADS_STILL_RUNNING 166
+#define IDS_DEBUG_THREADS_FINISHED      167
+#define IDS_DEBUG_WINDOW_CREATED        168
+#define IDS_CRIT_GRAPHICS_FAILED        169
+#define IDS_CRIT_LOGIC_FAILED           170
+#define IDS_DEBUG_PAINT_STARTED         171
+#define IDS_DEBUG_PAINT_STOPPED         172
+#define IDS_DEBUG_GRAPHICS_CREATED      173
+#define IDS_DEBUG_FONT_CREATED          174
 
 // Next default values for new objects
 // 
