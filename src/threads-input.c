@@ -7,7 +7,7 @@
 static KEYBOARD keyboard = {0};
 static MOUSE    mouse = {0};
 
-// STATIC PROTOYPES
+// static prototypes
 static long MapIndex(const enum STRINGS str);
 
 /* handle user input */
